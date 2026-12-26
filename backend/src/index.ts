@@ -10,7 +10,7 @@ const app = express();
 
 const allowedOrigins = env.frontendOrigin
   .split(",")
-  .map((s) => s.trim())
+  .map((s) => s.trim().replace(/\/$/, ""))
   .filter(Boolean);
 
 app.use(helmet());
@@ -18,12 +18,21 @@ app.use(
   cors({
     origin: allowedOrigins.length ? allowedOrigins : true,
     credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 app.use(express.json({ limit: "2mb" }));
 app.use("/api", (_req, res, next) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
   next();
+});
+
+app.get("/", (_req, res) => {
+  res.json({
+    ok: true,
+    service: "rv-cakes-backend",
+    health: "/api/health",
+  });
 });
 
 app.use("/api", publicRouter);
@@ -41,6 +50,10 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: message });
 });
 
-app.listen(env.port, () => {
-  console.log(`RV Cakes & Pastries API running on http://localhost:${env.port}/api`);
-});
+if (!process.env.VERCEL) {
+  app.listen(env.port, () => {
+    console.log(`RV Cakes & Pastries API running on http://localhost:${env.port}/api`);
+  });
+}
+
+export default app;

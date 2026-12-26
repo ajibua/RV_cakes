@@ -242,8 +242,8 @@ router.post(
     if (error) throw new Error(error.message);
     const created = mapOrderFromDb(data);
 
-    // Dispatch Email + Telegram notification asynchronously without blocking response
-    void notifyNewOrder({
+    // Await notifications so serverless runtimes (Vercel) complete Email + Telegram delivery before returning
+    await notifyNewOrder({
       orderCode: created.orderCode,
       customerName: created.customerName,
       phone: created.phone,
@@ -333,7 +333,7 @@ router.post(
     if (error) throw new Error(error.message);
     const created = mapEnrollmentFromDb(data);
 
-    void notifyNewEnrollment({
+    await notifyNewEnrollment({
       programTitle: created.programTitle,
       fullName: created.fullName,
       phone: created.phone,

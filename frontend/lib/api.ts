@@ -289,14 +289,32 @@ export async function compressImageForDemo(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.8);
 }
 
+async function prepareUploadFile(file: File): Promise<File> {
+  if (file.size <= 2.5 * 1024 * 1024) return file;
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/jpeg", 0.85)
+  );
+  if (!blob) return file;
+  const base = file.name.replace(/\.[^.]+$/, "") || "upload";
+  return new File([blob], `${base}.jpg`, { type: "image/jpeg" });
+}
+
 export async function uploadImage(
   file: File,
   folder: "products" | "gallery" | "programs" | "graduates"
 ): Promise<string> {
   if (API_BASE) {
     try {
+      const readyFile = await prepareUploadFile(file);
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", readyFile);
       form.append("folder", folder);
       const res = await request<{ url: string }>("/admin/upload", {
         method: "POST",

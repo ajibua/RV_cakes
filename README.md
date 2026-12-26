@@ -173,6 +173,36 @@ Images uploaded through `/admin` are stored in the public `rv-media` Supabase St
 
 ---
 
+## Deploying on Vercel (Frontend & Backend)
+
+Deploy the monorepo as **two separate Vercel projects** from the same Git repository:
+
+### Step 1: Deploy the Backend (`backend/`)
+1. In Vercel, click **Add New → Project** and import your repository.
+2. Set **Root Directory** to `backend` (Vercel uses `backend/vercel.json` and `backend/src/index.ts`).
+3. Add the environment variables from `backend/.env.example`:
+   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_BUCKET=rv-media`
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `JWT_SECRET`
+   - `BREVO_API_KEY`, `NOTIFY_EMAIL_FROM`, `NOTIFY_EMAIL_TO`
+   - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+   - `FRONTEND_ORIGIN` (temporarily `http://localhost:3000`, then update after Step 2)
+4. Deploy and copy your backend URL (e.g., `https://rv-cakes-api.vercel.app`), then check `https://rv-cakes-api.vercel.app/api/health`.
+
+### Step 2: Deploy the Frontend (`frontend/`)
+1. In Vercel, click **Add New → Project** and import the same repository again.
+2. Set **Root Directory** to `frontend` (Next.js is auto-detected).
+3. Add Environment Variable:
+   - `NEXT_PUBLIC_API_URL=https://rv-cakes-api.vercel.app/api`
+   - *(Optional)* `NEXT_PUBLIC_TELEGRAM_HANDLE=yourhandle`
+4. Deploy and copy your frontend URL (e.g., `https://rv-cakes.vercel.app`).
+
+### Step 3: Link CORS on the Backend
+1. Go back to your **backend** Vercel project → **Settings → Environment Variables**.
+2. Set `FRONTEND_ORIGIN=https://rv-cakes.vercel.app` (or comma-separated `https://rv-cakes.vercel.app,http://localhost:3000`).
+3. Redeploy the backend so the updated `FRONTEND_ORIGIN` takes effect.
+
+---
+
 ## Build & Typecheck Commands
 
 - **Backend**:
