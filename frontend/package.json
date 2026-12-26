@@ -1,0 +1,1 @@
+{"name":"rv-cakes","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"next":"^15.5.9","react":"^19.2.3","react-dom":"^19.2.3","three":"^0.170.0"},"devDependencies":{"@types/node":"^26.6.12","@types/react":"^19.3.4","@types/react-dom":"^19.3.0","@types/three":"^0.188.0","typescript":"^6.0.3"}}
