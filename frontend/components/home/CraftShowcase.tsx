@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { Reveal } from "../Motion";
 
 interface CraftLine {
   id: string;
@@ -96,15 +97,18 @@ export default function CraftShowcase() {
 
   return (
     <section className="w section-spacious" aria-labelledby="craft-heading">
-      <div className="section-head-stack">
-        <span className="eyebrow">What We Make</span>
-        <h2 id="craft-heading">Everything baked and packed in one kitchen.</h2>
-        <p className="muted">
-          Pick a category below to see what we make and how early you should order.
-        </p>
-      </div>
+      <Reveal>
+        <div className="section-head-stack">
+          <span className="eyebrow">What We Make</span>
+          <h2 id="craft-heading">Everything baked and packed in one kitchen.</h2>
+          <p className="muted">
+            Pick a category below to see what we make and how early you should order.
+          </p>
+        </div>
+      </Reveal>
 
-      <div className="craft-shell">
+      <Reveal delay={90}>
+        <div className="craft-shell">
         <div className="craft-tabs" role="tablist" aria-label="Menu categories">
           {CRAFT_LINES.map((line, index) => {
             const selected = line.id === current.id;
@@ -160,7 +164,7 @@ export default function CraftShowcase() {
           </div>
 
           <div className="btn-row">
-            <Link className="btn btn-sm" href={current.ctaHref}>
+            <Link className="btn btn-sm btn-shine" href={current.ctaHref}>
               {current.ctaLabel}
             </Link>
             <Link className="btn btn-outline btn-sm" href="/academy">
@@ -168,7 +172,8 @@ export default function CraftShowcase() {
             </Link>
           </div>
         </article>
-      </div>
+        </div>
+      </Reveal>
     </section>
   );
 }

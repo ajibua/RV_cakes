@@ -1,5 +1,13 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { getSettings, isRemoteApiConfigured } from "../lib/api";
 import { DEFAULT_SETTINGS } from "../lib/seed";
 import { EMPTY_SETTINGS, type Product, type ShopSettings } from "../lib/types";
@@ -12,9 +20,12 @@ interface CartContextValue {
   cart: CartMap;
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
-  changeQty: (productId: string, delta: number) => void;
+  changeQty: (productId: string, delta: number, productName?: string) => void;
   clearCart: () => void;
   totalCount: number;
+  cartPulse: number;
+  toast: string;
+  dismissToast: () => void;
   settings: ShopSettings;
   refreshSettings: () => Promise<void>;
   catalogProducts: Product[];
@@ -26,10 +37,21 @@ const CartContext = createContext<CartContextValue | null>(null);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartMap>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [cartPulse, setCartPulse] = useState(0);
+  const [toast, setToast] = useState("");
+  const toastTimer = useRef<number | null>(null);
   const [settings, setSettings] = useState<ShopSettings>(
     isRemoteApiConfigured() ? EMPTY_SETTINGS : DEFAULT_SETTINGS
   );
   const [catalogProducts, setCatalogProducts] = useState<Product[]>([]);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimer.current) {
+      window.clearTimeout(toastTimer.current);
+      toastTimer.current = null;
+    }
+    setToast("");
+  }, []);
 
   const refreshSettings = useCallback(async () => {
     const latest = await getSettings();
@@ -67,7 +89,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [cart]);
 
-  const changeQty = (productId: string, delta: number) => {
+  useEffect(() => {
+    return () => {
+      if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    };
+  }, []);
+
+  const changeQty = (productId: string, delta: number, productName?: string) => {
     setCart((prev) => {
       const nextQty = Math.max(0, (prev[productId] || 0) + delta);
       if (nextQty === 0) {
@@ -77,6 +105,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       return { ...prev, [productId]: nextQty };
     });
+
+    if (delta > 0) {
+      setCartPulse((n) => n + 1);
+      if (productName) {
+        setToast(`Added ${productName} to your box`);
+        if (toastTimer.current) window.clearTimeout(toastTimer.current);
+        toastTimer.current = window.setTimeout(() => {
+          setToast("");
+          toastTimer.current = null;
+        }, 2600);
+      }
+    }
   };
 
   const clearCart = () => setCart({});
@@ -96,6 +136,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         changeQty,
         clearCart,
         totalCount,
+        cartPulse,
+        toast,
+        dismissToast,
         settings,
         refreshSettings,
         catalogProducts,

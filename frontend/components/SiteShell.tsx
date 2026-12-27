@@ -23,6 +23,9 @@ export default function SiteShell({ children }: { children: ReactNode }) {
     changeQty,
     clearCart,
     totalCount,
+    cartPulse,
+    toast,
+    dismissToast,
     settings,
     catalogProducts,
     registerProducts,
@@ -49,6 +52,23 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMobileNavOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileNavOpen && !drawerOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileNavOpen(false);
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mobileNavOpen, drawerOpen, setDrawerOpen]);
 
   const items = products
     .filter((p) => p.available && cart[p.id])
@@ -99,9 +119,9 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="site-header">
+      <header className={`site-header ${mobileNavOpen ? "menu-open" : ""}`}>
         <div className="w nav-bar">
-          <Link className="logo" href="/">
+          <Link className="logo" href="/" onClick={() => setMobileNavOpen(false)}>
             {settings.companyName}
           </Link>
 
@@ -119,38 +139,117 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
           <div className="nav-actions">
             <button
+              key={cartPulse}
               type="button"
-              className="btn btn-sm"
+              aria-label={`Your order, ${totalCount} items`}
+              className={`btn btn-sm btn-shine nav-order-btn ${cartPulse > 0 ? "is-pulsing" : ""}`}
               onClick={() => {
+                dismissToast();
+                setMobileNavOpen(false);
                 setConfirmedOrder(null);
                 setDrawerOpen(true);
               }}
             >
-              Your order ({totalCount})
+              <svg
+                className="order-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 7h12l1 12H5L6 7Z" />
+                <path d="M9 7a3 3 0 0 1 6 0" />
+              </svg>
+              <span className="order-label">Your order</span>
+              <span className={`order-badge ${totalCount > 0 ? "has-items" : ""}`}>
+                {totalCount}
+              </span>
             </button>
             <button
               type="button"
-              className="menu-toggle"
+              className={`menu-toggle ${mobileNavOpen ? "is-open" : ""}`}
               aria-expanded={mobileNavOpen}
+              aria-controls="mobile-nav"
+              aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
               onClick={() => setMobileNavOpen((v) => !v)}
             >
-              {mobileNavOpen ? "Close" : "Menu"}
+              <span className="hamburger" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
             </button>
           </div>
         </div>
 
-        {mobileNavOpen && (
-          <nav className="mobile-nav" aria-label="Mobile navigation">
-            {NAV_ITEMS.map((item) => (
-              <Link key={item.href} href={item.href}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        )}
+        <div
+          id="mobile-nav"
+          className={`mobile-nav-wrap ${mobileNavOpen ? "is-open" : ""}`}
+          aria-hidden={!mobileNavOpen}
+        >
+          <div className="mobile-nav-inner">
+            <nav className="mobile-nav" aria-label="Mobile navigation">
+              {NAV_ITEMS.map((item, idx) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  tabIndex={mobileNavOpen ? 0 : -1}
+                  className={pathname === item.href ? "active" : ""}
+                  style={{ transitionDelay: mobileNavOpen ? `${idx * 40}ms` : "0ms" }}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span>{item.label}</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              ))}
+            </nav>
+            <div className="mobile-nav-meta">
+              <span>
+                Open daily {settings.openTime} – {settings.closeTime}
+              </span>
+              {settings.phone && (
+                <a href={`tel:${settings.phone}`} tabIndex={mobileNavOpen ? 0 : -1}>
+                  {settings.phone}
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
       </header>
 
+      {mobileNavOpen && (
+        <button
+          type="button"
+          className="mobile-nav-backdrop"
+          aria-label="Close navigation menu"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+
       <main>{children}</main>
+
+      {toast && !drawerOpen && (
+        <div className="cart-toast" role="status" aria-live="polite">
+          <span className="cart-toast-dot" aria-hidden="true" />
+          <span>{toast}</span>
+          <button
+            type="button"
+            className="cart-toast-btn"
+            onClick={() => {
+              dismissToast();
+              setConfirmedOrder(null);
+              setDrawerOpen(true);
+            }}
+          >
+            View box
+          </button>
+        </div>
+      )}
 
       <footer>
         <div className="w">

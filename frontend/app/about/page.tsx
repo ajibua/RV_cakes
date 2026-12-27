@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useCart } from "../../components/CartContext";
+import { Reveal } from "../../components/Motion";
 import { getGallery, getTestimonials, isRemoteApiConfigured } from "../../lib/api";
 import { GALLERY_CATEGORIES, type GalleryItem, type Testimonial } from "../../lib/types";
 
@@ -52,108 +53,126 @@ export default function AboutGalleryPage() {
 
       <section className="w section-spacious">
         <div className="grid-2">
-          <div className="panel panel-lilac">
-            <span className="eyebrow">Our Goal</span>
-            <h3>Good ingredients, zero shortcuts.</h3>
-            <p>
-              {settings.mission ||
-                "Make cakes and snacks people love to share, and teach students real skills they can turn into a business."}
-            </p>
-            <div className="btn-row" style={{ marginTop: 8 }}>
-              <Link className="btn btn-sm" href="/menu">
-                See the menu
-              </Link>
-              <Link className="btn btn-outline btn-sm" href="/academy">
-                Join a class
-              </Link>
+          <Reveal variant="scale">
+            <div className="panel panel-lilac" style={{ height: "100%" }}>
+              <span className="eyebrow">Our Goal</span>
+              <h3>Good ingredients, zero shortcuts.</h3>
+              <p>
+                {settings.mission ||
+                  "Make cakes and snacks people love to share, and teach students real skills they can turn into a business."}
+              </p>
+              <div className="btn-row" style={{ marginTop: 8 }}>
+                <Link className="btn btn-sm btn-shine" href="/menu">
+                  See the menu
+                </Link>
+                <Link className="btn btn-outline btn-sm" href="/academy">
+                  Join a class
+                </Link>
+              </div>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="panel">
-            <span className="eyebrow">Find Us</span>
-            <h3>Shop &amp; Kitchen Info</h3>
-            {settings.address && (
+          <Reveal delay={90} variant="scale">
+            <div className="panel" style={{ height: "100%" }}>
+              <span className="eyebrow">Find Us</span>
+              <h3>Shop &amp; Kitchen Info</h3>
+              {settings.address && (
+                <p>
+                  <b>Address:</b> {settings.address}
+                </p>
+              )}
               <p>
-                <b>Address:</b> {settings.address}
+                <b>Hours:</b> Daily {settings.openTime} – {settings.closeTime}
               </p>
-            )}
-            <p>
-              <b>Hours:</b> Daily {settings.openTime} – {settings.closeTime}
-            </p>
-            {settings.phone && (
-              <p>
-                <b>Phone:</b> <a href={`tel:${settings.phone}`}>{settings.phone}</a>
-              </p>
-            )}
-            {settings.email && (
-              <p>
-                <b>Email:</b> <a href={`mailto:${settings.email}`}>{settings.email}</a>
-              </p>
-            )}
-            {settings.instagram && (
-              <p>
-                <b>Instagram:</b> {settings.instagram}
-              </p>
-            )}
-          </div>
+              {settings.phone && (
+                <p>
+                  <b>Phone:</b> <a href={`tel:${settings.phone}`}>{settings.phone}</a>
+                </p>
+              )}
+              {settings.email && (
+                <p>
+                  <b>Email:</b> <a href={`mailto:${settings.email}`}>{settings.email}</a>
+                </p>
+              )}
+              {settings.instagram && (
+                <p>
+                  <b>Instagram:</b> {settings.instagram}
+                </p>
+              )}
+            </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="section-tinted section-spacious" id="gallery">
         <div className="w">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">Photo Gallery</span>
-              <h2>Cakes, snack tables &amp; class moments.</h2>
+          <Reveal>
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">Photo Gallery</span>
+                <h2>Cakes, snack tables &amp; class moments.</h2>
+              </div>
+              <div className="sw" style={{ justifyContent: "flex-start" }}>
+                {["All", ...GALLERY_CATEGORIES].map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={cat === activeCat}
+                    onClick={() => setActiveCat(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="sw" style={{ justifyContent: "flex-start" }}>
-              {["All", ...GALLERY_CATEGORIES].map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  aria-pressed={cat === activeCat}
-                  onClick={() => setActiveCat(cat)}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
+          </Reveal>
 
           {loading ? (
             <div className="panel">
               <p className="muted">Loading photos...</p>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="panel">
-              <p className="muted">
-                No photos in this category yet. Photos added in the Admin page will show up here.
-              </p>
-            </div>
+            <Reveal variant="fade">
+              <div className="panel">
+                <p className="muted">
+                  No photos in this category yet. Photos added in the Admin page will show up here.
+                </p>
+              </div>
+            </Reveal>
           ) : (
-            <div className="cards">
-              {filtered.map((item) => (
-                <article
-                  key={item.id}
-                  className="card"
-                  style={{ cursor: "pointer" }}
-                  onClick={() => setSelected(item)}
-                >
-                  {item.imageUrl ? (
-                    <img src={item.imageUrl} alt={item.title} className="gallery-img" />
-                  ) : (
-                    <div className="ph">
-                      <div>
-                        RV
-                        <span className="ph-sub">{item.category}</span>
-                      </div>
+            <div key={activeCat} className="cards filter-fade">
+              {filtered.map((item, index) => (
+                <Reveal key={item.id} delay={Math.min(index, 7) * 55} variant="scale">
+                  <article
+                    className="card product-card"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => setSelected(item)}
+                  >
+                    <div className="card-media">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.title}
+                          className="gallery-img"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="ph">
+                          <div>
+                            RV
+                            <span className="ph-sub">{item.category}</span>
+                          </div>
+                        </div>
+                      )}
+                      <span className="card-sheen" aria-hidden="true" />
                     </div>
-                  )}
-                  <div>
-                    <h4 className="card-title">{item.title}</h4>
-                    <p className="card-desc">{item.caption}</p>
-                  </div>
-                </article>
+                    <div className="product-card-body">
+                      <span className="product-cat-label">{item.category}</span>
+                      <h4 className="card-title">{item.title}</h4>
+                      <p className="card-desc">{item.caption}</p>
+                    </div>
+                  </article>
+                </Reveal>
               ))}
             </div>
           )}
@@ -161,26 +180,32 @@ export default function AboutGalleryPage() {
       </section>
 
       <section className="w section-spacious">
-        <div className="section-head-stack">
-          <span className="eyebrow">Reviews</span>
-          <h2>What customers &amp; students say.</h2>
-        </div>
-        {testimonials.length === 0 ? (
-          <div className="panel">
-            <p className="muted">Reviews added in the Admin page will show up here.</p>
+        <Reveal>
+          <div className="section-head-stack">
+            <span className="eyebrow">Reviews</span>
+            <h2>What customers &amp; students say.</h2>
           </div>
+        </Reveal>
+        {testimonials.length === 0 ? (
+          <Reveal variant="fade">
+            <div className="panel">
+              <p className="muted">Reviews added in the Admin page will show up here.</p>
+            </div>
+          </Reveal>
         ) : (
           <div className="grid-3">
-            {testimonials.map((t) => (
-              <blockquote key={t.id} className="quote-card">
-                <p className="quote-text">“{t.quote}”</p>
-                <footer>
-                  <b>{t.authorName}</b>{" "}
-                  <span className="muted" style={{ fontSize: 14 }}>
-                    • {t.role} ({t.rating}/5)
-                  </span>
-                </footer>
-              </blockquote>
+            {testimonials.map((t, index) => (
+              <Reveal key={t.id} delay={index * 65} variant="up">
+                <blockquote className="quote-card" style={{ height: "100%" }}>
+                  <p className="quote-text">“{t.quote}”</p>
+                  <footer>
+                    <b>{t.authorName}</b>{" "}
+                    <span className="muted" style={{ fontSize: 14 }}>
+                      • {t.role} ({t.rating}/5)
+                    </span>
+                  </footer>
+                </blockquote>
+              </Reveal>
             ))}
           </div>
         )}
@@ -222,7 +247,7 @@ export default function AboutGalleryPage() {
               </div>
             )}
             <p>{selected.caption}</p>
-            <Link href="/menu" className="btn btn-sm" onClick={() => setSelected(null)}>
+            <Link href="/menu" className="btn btn-sm btn-shine" onClick={() => setSelected(null)}>
               Order something like this
             </Link>
           </div>

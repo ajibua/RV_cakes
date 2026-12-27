@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useCart } from "../components/CartContext";
 import ProductCard from "../components/ProductCard";
+import { CountUp, Reveal } from "../components/Motion";
 import CraftShowcase from "../components/home/CraftShowcase";
 import CustomerPromises from "../components/home/CustomerPromises";
 import HomeFaq from "../components/home/HomeFaq";
@@ -111,7 +112,7 @@ export default function HomePage() {
             </span>
           </div>
           <div className="btn-row hero-actions">
-            <Link className="btn" href="/menu">
+            <Link className="btn btn-shine" href="/menu">
               See the menu
             </Link>
             <Link className="btn btn-outline" href="/academy">
@@ -195,24 +196,26 @@ export default function HomePage() {
       <CustomerPromises />
 
       <section className="w section-spacious" aria-labelledby="menu-preview-heading">
-        <div className="section-head">
-          <div>
-            <span className="eyebrow">From The Oven</span>
-            <h2 id="menu-preview-heading">Fresh on the menu right now.</h2>
+        <Reveal>
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">From The Oven</span>
+              <h2 id="menu-preview-heading">Fresh on the menu right now.</h2>
+            </div>
+            <div className="btn-row">
+              <Link className="btn btn-outline btn-sm" href="/menu">
+                Full menu ({products.length})
+              </Link>
+              <button
+                type="button"
+                className="btn btn-sm btn-shine"
+                onClick={() => setDrawerOpen(true)}
+              >
+                Your order box
+              </button>
+            </div>
           </div>
-          <div className="btn-row">
-            <Link className="btn btn-outline btn-sm" href="/menu">
-              Full menu ({products.length})
-            </Link>
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => setDrawerOpen(true)}
-            >
-              Your order box
-            </button>
-          </div>
-        </div>
+        </Reveal>
 
         {loading ? (
           <div className="panel">
@@ -220,16 +223,20 @@ export default function HomePage() {
           </div>
         ) : displayProducts.length ? (
           <div className="cards">
-            {displayProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {displayProducts.map((p, index) => (
+              <Reveal key={p.id} delay={index * 65} variant="scale">
+                <ProductCard product={p} />
+              </Reveal>
             ))}
           </div>
         ) : (
-          <div className="panel">
-            <p className="muted">
-              No menu items added yet. Items added in the Admin Portal will show up here.
-            </p>
-          </div>
+          <Reveal variant="fade">
+            <div className="panel">
+              <p className="muted">
+                No menu items added yet. Items added in the Admin Portal will show up here.
+              </p>
+            </div>
+          </Reveal>
         )}
       </section>
 
@@ -238,15 +245,17 @@ export default function HomePage() {
         aria-labelledby="how-it-works-heading"
       >
         <div className="w">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">How It Works</span>
-              <h2 id="how-it-works-heading">Order in three easy steps.</h2>
+          <Reveal>
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">How It Works</span>
+                <h2 id="how-it-works-heading">Order in three easy steps.</h2>
+              </div>
+              <Link className="btn btn-outline btn-sm" href="/track">
+                Track an order →
+              </Link>
             </div>
-            <Link className="btn btn-outline btn-sm" href="/track">
-              Track an order →
-            </Link>
-          </div>
+          </Reveal>
 
           <ol className="steps">
             <li>
@@ -272,7 +281,8 @@ export default function HomePage() {
       </section>
 
       <section className="w section-spacious" aria-labelledby="house-heading">
-        <div className="house-split">
+        <Reveal>
+          <div className="house-split">
           <div className="house-card">
             <div>
               <span className="eyebrow">About {settings.companyName}</span>
@@ -348,81 +358,77 @@ export default function HomePage() {
               </div>
             )}
           </aside>
-        </div>
+          </div>
+        </Reveal>
       </section>
 
       <section className="band section-spacious" aria-labelledby="academy-impact-heading">
         <div className="w">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">RV Baking School</span>
-              <h2 id="academy-impact-heading">
-                Learn to bake and start your own brand.
-              </h2>
+          <Reveal>
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">RV Baking School</span>
+                <h2 id="academy-impact-heading">
+                  Learn to bake and start your own brand.
+                </h2>
+              </div>
+              <Link className="btn btn-outline" href="/academy">
+                {programs.length > 0
+                  ? `See ${programs.length} classes →`
+                  : "See baking classes →"}
+              </Link>
             </div>
-            <Link className="btn btn-outline" href="/academy">
-              {programs.length > 0
-                ? `See ${programs.length} classes →`
-                : "See baking classes →"}
-            </Link>
-          </div>
+          </Reveal>
 
           <div className="stats-grid">
             <div className="stat-card">
-              <span className="stat-num">{settings.studentsTaught}</span>
+              <span className="stat-num">
+                <CountUp value={settings.studentsTaught} />
+              </span>
               <span className="stat-label">Students taught</span>
             </div>
             <div className="stat-card">
-              <span className="stat-num">{settings.studentsGraduated}</span>
+              <span className="stat-num">
+                <CountUp value={settings.studentsGraduated} />
+              </span>
               <span className="stat-label">Graduates</span>
             </div>
             <div className="stat-card">
-              <span className="stat-num">{settings.cohortsCompleted}</span>
+              <span className="stat-num">
+                <CountUp value={settings.cohortsCompleted} />
+              </span>
               <span className="stat-label">Classes finished</span>
             </div>
             <div className="stat-card">
-              <span className="stat-num">{settings.yearsExperience} yrs</span>
+              <span className="stat-num">
+                <CountUp value={settings.yearsExperience} suffix=" yrs" />
+              </span>
               <span className="stat-label">Years baking</span>
             </div>
           </div>
 
           {programs.length > 0 && (
             <div className="grid-3" style={{ marginTop: 40 }}>
-              {programs.slice(0, 3).map((prog) => (
-                <article
-                  key={prog.id}
-                  className="panel"
-                  style={{
-                    background: "rgba(255, 255, 255, 0.08)",
-                    borderColor: "rgba(255, 255, 255, 0.24)",
-                    color: "#ffffff",
-                  }}
-                >
-                  <div className="program-meta">
-                    <span
-                      className="pill"
-                      style={{
-                        background: "rgba(255, 255, 255, 0.14)",
-                        borderColor: "rgba(255, 255, 255, 0.28)",
-                        color: "#ffffff",
-                      }}
-                    >
-                      {prog.level}
-                    </span>
-                    <span className="pill pill-gold" style={{ color: "#ffffff" }}>
-                      {naira(prog.fee)}
-                    </span>
-                  </div>
-                  <h3>{prog.title}</h3>
-                  <p style={{ fontSize: 14, opacity: 0.84 }}>
-                    {prog.duration}
-                    {prog.nextStartDate ? ` • Starts ${prog.nextStartDate}` : ""}
-                  </p>
-                  <p style={{ fontSize: 15, opacity: 0.9 }}>{prog.description}</p>
-                  <Link className="btn btn-outline btn-sm" href="/academy#apply">
-                    Apply now
-                  </Link>
-                </article>
+              {programs.slice(0, 3).map((prog, index) => (
+                <Reveal key={prog.id} delay={index * 75} variant="scale">
+                  <article className="panel program-band-card">
+                    <div className="program-meta">
+                      <span className="pill band-pill">{prog.level}</span>
+                      <span className="pill pill-gold" style={{ color: "#ffffff" }}>
+                        {naira(prog.fee)}
+                      </span>
+                    </div>
+                    <h3>{prog.title}</h3>
+                    <p style={{ fontSize: 14, opacity: 0.84 }}>
+                      {prog.duration}
+                      {prog.nextStartDate ? ` • Starts ${prog.nextStartDate}` : ""}
+                    </p>
+                    <p style={{ fontSize: 15, opacity: 0.9 }}>{prog.description}</p>
+                    <Link className="btn btn-outline btn-sm" href="/academy#apply">
+                      Apply now
+                    </Link>
+                  </article>
+                </Reveal>
               ))}
             </div>
           )}
@@ -431,41 +437,45 @@ export default function HomePage() {
 
       {featuredGraduates.length > 0 && (
         <section className="w section-spacious">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">Our Graduates</span>
-              <h2>Students who trained with us.</h2>
+          <Reveal>
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">Our Graduates</span>
+                <h2>Students who trained with us.</h2>
+              </div>
+              <Link className="btn btn-outline btn-sm" href="/academy#graduates">
+                Meet all graduates
+              </Link>
             </div>
-            <Link className="btn btn-outline btn-sm" href="/academy#graduates">
-              Meet all graduates
-            </Link>
-          </div>
+          </Reveal>
 
           <div className="grid-3">
-            {featuredGraduates.map((grad) => (
-              <article key={grad.id} className="panel">
-                {grad.photoUrl ? (
-                  <img
-                    src={grad.photoUrl}
-                    alt={grad.name}
-                    className="grad-img"
-                    style={{ aspectRatio: "16/10", borderRadius: 14 }}
-                  />
-                ) : null}
-                <div className="program-meta">
-                  {grad.cohort && <span className="pill">{grad.cohort}</span>}
-                  {grad.businessName && (
-                    <span className="pill pill-gold">{grad.businessName}</span>
+            {featuredGraduates.map((grad, index) => (
+              <Reveal key={grad.id} delay={index * 70} variant="scale">
+                <article className="panel" style={{ height: "100%" }}>
+                  {grad.photoUrl ? (
+                    <img
+                      src={grad.photoUrl}
+                      alt={grad.name}
+                      className="grad-img"
+                      style={{ aspectRatio: "16/10", borderRadius: 14 }}
+                    />
+                  ) : null}
+                  <div className="program-meta">
+                    {grad.cohort && <span className="pill">{grad.cohort}</span>}
+                    {grad.businessName && (
+                      <span className="pill pill-gold">{grad.businessName}</span>
+                    )}
+                  </div>
+                  <h3>{grad.name}</h3>
+                  {grad.programTitle && (
+                    <p className="muted" style={{ fontSize: 14 }}>
+                      {grad.programTitle}
+                    </p>
                   )}
-                </div>
-                <h3>{grad.name}</h3>
-                {grad.programTitle && (
-                  <p className="muted" style={{ fontSize: 14 }}>
-                    {grad.programTitle}
-                  </p>
-                )}
-                {grad.story && <p style={{ fontSize: 15 }}>{grad.story}</p>}
-              </article>
+                  {grad.story && <p style={{ fontSize: 15 }}>{grad.story}</p>}
+                </article>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -473,34 +483,42 @@ export default function HomePage() {
 
       {featuredGallery.length > 0 && (
         <section className="w section-spacious">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">Photo Gallery</span>
-              <h2>Recent cakes &amp; party tables.</h2>
+          <Reveal>
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">Photo Gallery</span>
+                <h2>Recent cakes &amp; party tables.</h2>
+              </div>
+              <Link className="btn btn-outline btn-sm" href="/about#gallery">
+                See full gallery
+              </Link>
             </div>
-            <Link className="btn btn-outline btn-sm" href="/about#gallery">
-              See full gallery
-            </Link>
-          </div>
+          </Reveal>
 
           <div className="cards">
-            {featuredGallery.map((item) => (
-              <article key={item.id} className="card">
-                {item.imageUrl ? (
-                  <img src={item.imageUrl} alt={item.title} className="gallery-img" />
-                ) : (
-                  <div className="ph">
-                    <div>
-                      RV
-                      <span className="ph-sub">{item.category}</span>
-                    </div>
+            {featuredGallery.map((item, index) => (
+              <Reveal key={item.id} delay={index * 65} variant="scale">
+                <article className="card product-card">
+                  <div className="card-media">
+                    {item.imageUrl ? (
+                      <img src={item.imageUrl} alt={item.title} className="gallery-img" loading="lazy" />
+                    ) : (
+                      <div className="ph">
+                        <div>
+                          RV
+                          <span className="ph-sub">{item.category}</span>
+                        </div>
+                      </div>
+                    )}
+                    <span className="card-sheen" aria-hidden="true" />
                   </div>
-                )}
-                <div>
-                  <h4 className="card-title">{item.title}</h4>
-                  <p className="card-desc">{item.caption}</p>
-                </div>
-              </article>
+                  <div className="product-card-body">
+                    <span className="product-cat-label">{item.category}</span>
+                    <h4 className="card-title">{item.title}</h4>
+                    <p className="card-desc">{item.caption}</p>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -508,24 +526,28 @@ export default function HomePage() {
 
       {featuredReviews.length > 0 && (
         <section className="w section-spacious">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">Reviews</span>
-              <h2>What customers &amp; students say.</h2>
+          <Reveal>
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">Reviews</span>
+                <h2>What customers &amp; students say.</h2>
+              </div>
             </div>
-          </div>
+          </Reveal>
 
           <div className="grid-3">
-            {featuredReviews.map((rev) => (
-              <blockquote key={rev.id} className="quote-card">
-                <p className="quote-text">“{rev.quote}”</p>
-                <footer>
-                  <b>{rev.authorName}</b>{" "}
-                  <span className="muted" style={{ fontSize: 14 }}>
-                    • {rev.role}
-                  </span>
-                </footer>
-              </blockquote>
+            {featuredReviews.map((rev, index) => (
+              <Reveal key={rev.id} delay={index * 70} variant="up">
+                <blockquote className="quote-card" style={{ height: "100%" }}>
+                  <p className="quote-text">“{rev.quote}”</p>
+                  <footer>
+                    <b>{rev.authorName}</b>{" "}
+                    <span className="muted" style={{ fontSize: 14 }}>
+                      • {rev.role}
+                    </span>
+                  </footer>
+                </blockquote>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -534,24 +556,26 @@ export default function HomePage() {
       <HomeFaq />
 
       <section className="w" style={{ paddingTop: 24, paddingBottom: 68 }}>
-        <div className="cta-banner">
-          <div>
-            <span className="eyebrow">Ready To Start?</span>
-            <h2>Order a treat or join our next class.</h2>
-            <p className="muted" style={{ maxWidth: "38em" }}>
-              Pick cakes and snacks from the menu, or save your spot in our next baking
-              class.
-            </p>
+        <Reveal variant="scale">
+          <div className="cta-banner">
+            <div>
+              <span className="eyebrow">Ready To Start?</span>
+              <h2>Order a treat or join our next class.</h2>
+              <p className="muted" style={{ maxWidth: "38em" }}>
+                Pick cakes and snacks from the menu, or save your spot in our next baking
+                class.
+              </p>
+            </div>
+            <div className="btn-row">
+              <Link className="btn btn-shine" href="/menu">
+                Order now
+              </Link>
+              <Link className="btn btn-outline" href="/academy#apply">
+                Join a class
+              </Link>
+            </div>
           </div>
-          <div className="btn-row">
-            <Link className="btn" href="/menu">
-              Order now
-            </Link>
-            <Link className="btn btn-outline" href="/academy#apply">
-              Join a class
-            </Link>
-          </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Reveal } from "../Motion";
 
 interface FaqItem {
   q: string;
@@ -35,40 +36,48 @@ export default function HomeFaq() {
   return (
     <section className="w section-spacious" aria-labelledby="faq-heading">
       <div className="faq-layout">
-        <div>
-          <span className="eyebrow">Questions &amp; Answers</span>
-          <h2 id="faq-heading">Quick answers before you order.</h2>
-          <p className="muted" style={{ maxWidth: "32em" }}>
-            Here are the things most customers and students ask before getting started.
-          </p>
-        </div>
+        <Reveal>
+          <div>
+            <span className="eyebrow">Questions &amp; Answers</span>
+            <h2 id="faq-heading">Quick answers before you order.</h2>
+            <p className="muted" style={{ maxWidth: "32em" }}>
+              Here are the things most customers and students ask before getting started.
+            </p>
+          </div>
+        </Reveal>
 
-        <div className="faq-list">
-          {FAQS.map((item, idx) => {
-            const isOpen = openIndex === idx;
-            return (
-              <div key={item.q} className={`faq-item ${isOpen ? "is-open" : ""}`}>
-                <button
-                  type="button"
-                  className="faq-trigger"
-                  aria-expanded={isOpen}
-                  aria-controls={`faq-answer-${idx}`}
-                  onClick={() => setOpenIndex(isOpen ? null : idx)}
-                >
-                  <span>{item.q}</span>
-                  <span className="faq-icon" aria-hidden="true">
-                    {isOpen ? "−" : "+"}
-                  </span>
-                </button>
-                {isOpen && (
-                  <div id={`faq-answer-${idx}`} className="faq-answer">
-                    <p className="muted">{item.a}</p>
+        <Reveal delay={90}>
+          <div className="faq-list">
+            {FAQS.map((item, idx) => {
+              const isOpen = openIndex === idx;
+              return (
+                <div key={item.q} className={`faq-item ${isOpen ? "is-open" : ""}`}>
+                  <button
+                    type="button"
+                    className="faq-trigger"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${idx}`}
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  >
+                    <span>{item.q}</span>
+                    <span className="faq-icon" aria-hidden="true">
+                      +
+                    </span>
+                  </button>
+                  <div
+                    id={`faq-answer-${idx}`}
+                    className="faq-collapse"
+                    aria-hidden={!isOpen}
+                  >
+                    <div className="faq-answer">
+                      <p className="muted">{item.a}</p>
+                    </div>
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                </div>
+              );
+            })}
+          </div>
+        </Reveal>
       </div>
     </section>
   );

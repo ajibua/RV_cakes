@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useCart } from "../../components/CartContext";
+import { CountUp, Reveal } from "../../components/Motion";
 import {
   createEnrollment,
   getGraduates,
@@ -96,33 +97,48 @@ export default function AcademyPage() {
 
       <section className="band section-spacious">
         <div className="w">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">Our Numbers</span>
-              <h2>Real students, real results.</h2>
+          <Reveal>
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">Our Numbers</span>
+                <h2>Real students, real results.</h2>
+              </div>
+              <a className="btn btn-outline" href="#apply">
+                Join next class ↓
+              </a>
             </div>
-            <a className="btn btn-outline" href="#apply">
-              Join next class ↓
-            </a>
-          </div>
+          </Reveal>
           <div className="stats-grid">
             <div className="stat-card">
-              <span className="stat-num">{settings.studentsTaught}</span>
+              <span className="stat-num">
+                <CountUp value={settings.studentsTaught} />
+              </span>
               <span className="stat-label">Students taught</span>
             </div>
             <div className="stat-card">
-              <span className="stat-num">{settings.studentsGraduated}</span>
+              <span className="stat-num">
+                <CountUp value={settings.studentsGraduated} />
+              </span>
               <span className="stat-label">Graduates</span>
             </div>
             <div className="stat-card">
-              <span className="stat-num">{settings.cohortsCompleted}</span>
+              <span className="stat-num">
+                <CountUp value={settings.cohortsCompleted} />
+              </span>
               <span className="stat-label">Classes finished</span>
             </div>
             <div className="stat-card">
               <span className="stat-num">
-                {settings.studentsTaught > 0
-                  ? `${Math.round((settings.studentsGraduated / settings.studentsTaught) * 100)}%`
-                  : "—"}
+                {settings.studentsTaught > 0 ? (
+                  <CountUp
+                    value={Math.round(
+                      (settings.studentsGraduated / settings.studentsTaught) * 100
+                    )}
+                    suffix="%"
+                  />
+                ) : (
+                  "—"
+                )}
               </span>
               <span className="stat-label">Finished the course</span>
             </div>
@@ -131,13 +147,15 @@ export default function AcademyPage() {
       </section>
 
       <section className="w section-spacious">
-        <div className="section-head-stack">
-          <span className="eyebrow">Our Classes</span>
-          <h2>Pick a class that fits you.</h2>
-          <p className="muted">
-            We provide baking tools, ingredients, recipe notes, and a certificate in class.
-          </p>
-        </div>
+        <Reveal>
+          <div className="section-head-stack">
+            <span className="eyebrow">Our Classes</span>
+            <h2>Pick a class that fits you.</h2>
+            <p className="muted">
+              We provide baking tools, ingredients, recipe notes, and a certificate in class.
+            </p>
+          </div>
+        </Reveal>
 
         {loading ? (
           <div className="panel">
@@ -151,8 +169,9 @@ export default function AcademyPage() {
           </div>
         ) : (
           <div className="grid-3">
-            {programs.map((prog) => (
-              <article key={prog.id} className="panel">
+            {programs.map((prog, index) => (
+              <Reveal key={prog.id} delay={index * 70} variant="scale">
+                <article className="panel" style={{ height: "100%" }}>
                 {prog.imageUrl && (
                   <img
                     src={prog.imageUrl}
@@ -189,12 +208,13 @@ export default function AcademyPage() {
 
                 <a
                   href="#apply"
-                  className="btn btn-sm"
+                  className="btn btn-sm btn-shine"
                   onClick={() => setSelectedProgramId(prog.id)}
                 >
                   Apply for this class
                 </a>
-              </article>
+                </article>
+              </Reveal>
             ))}
           </div>
         )}
@@ -202,47 +222,54 @@ export default function AcademyPage() {
 
       <section className="section-tinted section-spacious" id="graduates">
         <div className="w">
-          <div className="section-head-stack">
-            <span className="eyebrow">Graduates</span>
-            <h2>Students we trained and graduated.</h2>
-            <p className="muted">
-              {settings.studentsGraduated > 0
-                ? `Meet some of the ${settings.studentsGraduated} bakers who trained at RV and now run their own cake brands.`
-                : "Stories from students who learned to bake with us."}
-            </p>
-          </div>
-
-          {graduates.length === 0 ? (
-            <div className="panel">
+          <Reveal>
+            <div className="section-head-stack">
+              <span className="eyebrow">Graduates</span>
+              <h2>Students we trained and graduated.</h2>
               <p className="muted">
-                Graduate stories added in the Admin page will show up here.
+                {settings.studentsGraduated > 0
+                  ? `Meet some of the ${settings.studentsGraduated} bakers who trained at RV and now run their own cake brands.`
+                  : "Stories from students who learned to bake with us."}
               </p>
             </div>
+          </Reveal>
+
+          {graduates.length === 0 ? (
+            <Reveal variant="fade">
+              <div className="panel">
+                <p className="muted">
+                  Graduate stories added in the Admin page will show up here.
+                </p>
+              </div>
+            </Reveal>
           ) : (
             <div className="grid-3">
-              {graduates.map((grad) => (
-                <article key={grad.id} className="panel">
-                  {grad.photoUrl && (
-                    <img
-                      src={grad.photoUrl}
-                      alt={grad.name}
-                      style={{ width: "100%", aspectRatio: "16/10", objectFit: "cover", borderRadius: 12 }}
-                    />
-                  )}
-                  <div className="program-meta">
-                    {grad.cohort && <span className="pill">{grad.cohort}</span>}
-                    {grad.businessName && (
-                      <span className="pill pill-gold">{grad.businessName}</span>
+              {graduates.map((grad, index) => (
+                <Reveal key={grad.id} delay={index * 70} variant="scale">
+                  <article className="panel interactive-panel" style={{ height: "100%" }}>
+                    {grad.photoUrl && (
+                      <img
+                        src={grad.photoUrl}
+                        alt={grad.name}
+                        loading="lazy"
+                        style={{ width: "100%", aspectRatio: "16/10", objectFit: "cover", borderRadius: 12 }}
+                      />
                     )}
-                  </div>
-                  <h3>{grad.name}</h3>
-                  {grad.programTitle && (
-                    <p className="muted" style={{ fontSize: 14 }}>
-                      {grad.programTitle}
-                    </p>
-                  )}
-                  {grad.story && <p style={{ fontSize: 15 }}>{grad.story}</p>}
-                </article>
+                    <div className="program-meta">
+                      {grad.cohort && <span className="pill">{grad.cohort}</span>}
+                      {grad.businessName && (
+                        <span className="pill pill-gold">{grad.businessName}</span>
+                      )}
+                    </div>
+                    <h3>{grad.name}</h3>
+                    {grad.programTitle && (
+                      <p className="muted" style={{ fontSize: 14 }}>
+                        {grad.programTitle}
+                      </p>
+                    )}
+                    {grad.story && <p style={{ fontSize: 15 }}>{grad.story}</p>}
+                  </article>
+                </Reveal>
               ))}
             </div>
           )}
@@ -251,27 +278,30 @@ export default function AcademyPage() {
 
       <section className="w section-spacious" id="apply">
         <div className="order">
-          <div>
-            <span className="eyebrow">Sign Up</span>
-            <h2>Save your seat in the next class.</h2>
-            <p className="muted" style={{ marginBottom: 22 }}>
-              Fill out the form and we will reach out by phone or email with the class
-              details.
-            </p>
-            <ol className="steps" style={{ color: "var(--ink)" }}>
-              <li style={{ borderTopColor: "var(--line)" }}>
-                Pick a class and start date.
-              </li>
-              <li style={{ borderTopColor: "var(--line)" }}>
-                Get your class guide and confirmation.
-              </li>
-              <li style={{ borderTopColor: "var(--line)" }}>
-                Come learn in the kitchen and graduate.
-              </li>
-            </ol>
-          </div>
+          <Reveal>
+            <div>
+              <span className="eyebrow">Sign Up</span>
+              <h2>Save your seat in the next class.</h2>
+              <p className="muted" style={{ marginBottom: 22 }}>
+                Fill out the form and we will reach out by phone or email with the class
+                details.
+              </p>
+              <ol className="steps" style={{ color: "var(--ink)" }}>
+                <li style={{ borderTopColor: "var(--line)" }}>
+                  Pick a class and start date.
+                </li>
+                <li style={{ borderTopColor: "var(--line)" }}>
+                  Get your class guide and confirmation.
+                </li>
+                <li style={{ borderTopColor: "var(--line)" }}>
+                  Come learn in the kitchen and graduate.
+                </li>
+              </ol>
+            </div>
+          </Reveal>
 
-          <form className="panel" onSubmit={handleEnroll}>
+          <Reveal delay={100} variant="scale">
+            <form className="panel" onSubmit={handleEnroll}>
             <label>
               Pick a class
               <select
@@ -324,18 +354,19 @@ export default function AcademyPage() {
               />
             </label>
             <button
-              className="btn"
+              className="btn btn-shine"
               type="submit"
               disabled={submitting || programs.length === 0}
             >
               {submitting ? "Sending..." : "Send application"}
             </button>
             {feedback && (
-              <p role="status" className="status-banner">
+              <p role="status" className="status-banner filter-fade">
                 {feedback}
               </p>
             )}
-          </form>
+            </form>
+          </Reveal>
         </div>
       </section>
     </>

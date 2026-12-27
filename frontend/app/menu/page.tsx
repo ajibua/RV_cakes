@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useCart } from "../../components/CartContext";
 import ProductCard from "../../components/ProductCard";
+import { Reveal } from "../../components/Motion";
 import { getProducts, isRemoteApiConfigured } from "../../lib/api";
 import type { Product } from "../../lib/types";
 
@@ -74,82 +75,94 @@ export default function MenuPage() {
       </section>
 
       <section className="w section-spacious">
-        <div className="toolbar">
-          <div className="sw" style={{ justifyContent: "flex-start" }}>
-            {["All", ...categories].map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                aria-pressed={cat === category}
-                onClick={() => setCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+        <Reveal>
+          <div className="toolbar">
+            <div className="sw" style={{ justifyContent: "flex-start" }}>
+              {["All", ...categories].map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={cat === category}
+                  onClick={() => setCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
 
-          <div className="btn-row">
-            <input
-              type="search"
-              className="search-input"
-              placeholder="Search the menu..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search menu items"
-            />
-            <label className="check-label">
+            <div className="btn-row">
               <input
-                type="checkbox"
-                checked={onlyAvailable}
-                onChange={(e) => setOnlyAvailable(e.target.checked)}
+                type="search"
+                className="search-input"
+                placeholder="Search the menu..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search menu items"
               />
-              In stock only
-            </label>
-            {totalCount > 0 && (
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => setDrawerOpen(true)}
-              >
-                Checkout ({totalCount})
-              </button>
-            )}
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  checked={onlyAvailable}
+                  onChange={(e) => setOnlyAvailable(e.target.checked)}
+                />
+                In stock only
+              </label>
+              {totalCount > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-shine"
+                  onClick={() => setDrawerOpen(true)}
+                >
+                  Checkout ({totalCount})
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         {error ? (
-          <div className="panel" role="alert">
-            <h3>Could not load menu</h3>
-            <p className="muted">{error}</p>
-          </div>
+          <Reveal variant="fade">
+            <div className="panel" role="alert">
+              <h3>Could not load menu</h3>
+              <p className="muted">{error}</p>
+            </div>
+          </Reveal>
         ) : loading ? (
           <div className="panel">
             <p className="muted">Loading live menu...</p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="panel">
-            <h3>{products.length ? "Nothing matched your search." : "No menu items added yet."}</h3>
-            <p className="muted">
-              {products.length
-                ? "Try clearing your search or tapping All."
-                : "Items added in the Admin page will show up here right away."}
-            </p>
-          </div>
+          <Reveal variant="fade">
+            <div className="panel">
+              <h3>{products.length ? "Nothing matched your search." : "No menu items added yet."}</h3>
+              <p className="muted">
+                {products.length
+                  ? "Try clearing your search or tapping All."
+                  : "Items added in the Admin page will show up here right away."}
+              </p>
+            </div>
+          </Reveal>
         ) : (
-          activeCategories.map((cat) => {
-            const list = filtered.filter((p) => p.category.trim() === cat);
-            if (!list.length) return null;
-            return (
-              <div key={cat} className="group">
-                <h3>{cat}</h3>
-                <div className="cards">
-                  {list.map((p) => (
-                    <ProductCard key={p.id} product={p} />
-                  ))}
+          <div key={`${category}-${onlyAvailable}`} className="filter-fade">
+            {activeCategories.map((cat) => {
+              const list = filtered.filter((p) => p.category.trim() === cat);
+              if (!list.length) return null;
+              return (
+                <div key={cat} className="group">
+                  <Reveal>
+                    <h3 className="menu-cat-heading">{cat}</h3>
+                  </Reveal>
+                  <div className="cards">
+                    {list.map((p, index) => (
+                      <Reveal key={p.id} delay={Math.min(index, 7) * 55} variant="scale">
+                        <ProductCard product={p} />
+                      </Reveal>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            );
-          })
+              );
+            })}
+          </div>
         )}
       </section>
     </>

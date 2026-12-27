@@ -1,3 +1,5 @@
+import { Reveal } from "../Motion";
+
 const PROMISES = [
   {
     num: "01",
@@ -25,22 +27,26 @@ export default function CustomerPromises() {
   return (
     <section className="section-tinted section-spacious" aria-labelledby="promises-heading">
       <div className="w">
-        <div className="section-head-stack">
-          <span className="eyebrow">Why Choose RV</span>
-          <h2 id="promises-heading">What you get with every order.</h2>
-          <p className="muted">
-            Good food, clear updates, and zero stress—whether you are buying one snack box
-            or planning a wedding.
-          </p>
-        </div>
+        <Reveal>
+          <div className="section-head-stack">
+            <span className="eyebrow">Why Choose RV</span>
+            <h2 id="promises-heading">What you get with every order.</h2>
+            <p className="muted">
+              Good food, clear updates, and zero stress—whether you are buying one snack box
+              or planning a wedding.
+            </p>
+          </div>
+        </Reveal>
 
         <div className="promise-grid">
-          {PROMISES.map((item) => (
-            <article key={item.num} className="promise-card">
-              <span className="promise-num">{item.num}</span>
-              <h3>{item.title}</h3>
-              <p className="muted">{item.desc}</p>
-            </article>
+          {PROMISES.map((item, index) => (
+            <Reveal key={item.num} delay={index * 75} variant="scale">
+              <article className="promise-card">
+                <span className="promise-num">{item.num}</span>
+                <h3>{item.title}</h3>
+                <p className="muted">{item.desc}</p>
+              </article>
+            </Reveal>
           ))}
         </div>
       </div>

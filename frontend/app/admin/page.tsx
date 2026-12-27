@@ -211,11 +211,12 @@ export default function AdminPage() {
       </div>
 
       {msg && (
-        <p role="status" className="status-banner" style={{ marginBottom: 20 }}>
+        <p role="status" className="status-banner filter-fade" style={{ marginBottom: 20 }}>
           {msg}
         </p>
       )}
 
+      <div key={tab} className="filter-fade">
       {tab === "Orders" && (
         <div className="panel">
           <div className="toolbar" style={{ marginBottom: 12 }}>
@@ -294,6 +295,7 @@ export default function AdminPage() {
         <GalleryReviewsAdmin gallery={gallery} testimonials={testimonials} run={run} />
       )}
       {tab === "Company" && <CompanySettingsAdmin settings={settings} run={run} />}
+      </div>
     </section>
   );
 }
